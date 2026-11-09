@@ -165,6 +165,8 @@ class LLMClient:
                 max_tokens=max_tokens or self.default_max_tokens,
                 temperature=self.temperature if temperature is None else temperature,
             )
+        if self.provider_id == "anthropic":
+            return self._complete_anthropic(system, user, max_tokens=max_tokens or self.default_max_tokens)
         text, usage = _chat(
             messages,
             model=self.model,
@@ -179,6 +181,52 @@ class LLMClient:
             usage.get("completion_tokens", 0),
         )
         return text or ""
+
+    def _complete_anthropic(self, system: str, user: str, *, max_tokens: int) -> str:
+        """Call Claude through the official Anthropic SDK.
+
+        Current Claude models reject `temperature` and fixed thinking budgets, so this
+        path uses adaptive thinking with an effort level instead of the OpenAI-compatible
+        shim. Thinking tokens count toward max_tokens, so we give generous headroom and
+        stream to avoid HTTP timeouts.
+        """
+        import anthropic
+
+        client = anthropic.Anthropic(api_key=self.api_key or os.environ.get("ANTHROPIC_API_KEY") or None)
+        model = self.model.removeprefix("anthropic/")
+        effort = {"low": "low", "medium": "medium", "high": "high"}.get(self.reasoning_effort or "", "medium")
+        kwargs: dict[str, Any] = dict(
+            model=model,
+            max_tokens=max(max_tokens * 4, 32000),
+            messages=[{"role": "user", "content": user}],
+        )
+        if system:
+            kwargs["system"] = system
+        legacy = any(t in model for t in ("-3-", "-4-5", "4-1", "claude-3"))
+        if not legacy:
+            kwargs["thinking"] = {"type": "adaptive"}
+            kwargs["output_config"] = {"effort": effort}
+        # Server-side refusal fallback (Claude API only; Haiku has no fallback).
+        use_fallback = any(t in model for t in ("opus-5", "sonnet-5-5", "fable"))
+
+        def _run(with_fallback: bool):
+            extra = {}
+            if with_fallback:
+                extra = dict(betas=["server-side-fallback-2026-07-01"], fallbacks="default")
+            with client.beta.messages.stream(**kwargs, **extra) as stream:
+                return stream.get_final_message()
+
+        try:
+            msg = _run(use_fallback)
+        except anthropic.BadRequestError as exc:
+            if use_fallback and "fallback" in str(exc).lower():
+                msg = _run(False)
+            else:
+                raise
+        self.usage.add(model, msg.usage.input_tokens or 0, msg.usage.output_tokens or 0)
+        if msg.stop_reason == "refusal":
+            return ""
+        return "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
 
     def _complete_ollama(
         self,

@@ -41,6 +41,12 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+import desktop_settings as DS
+
+DESKTOP = DS.is_desktop()
+if DESKTOP:
+    DS.load_saved_keys()
+
 from engine.config import DEPTHS, OCR_METHODS, PROVIDERS, env_var_for
 from engine.engine import ReviewOptions, run_citation_audit, run_review
 from engine.llm import LLMClient
@@ -132,6 +138,67 @@ def _fetch_ollama_models(base_url: str, timeout: float = 2.5) -> tuple[list[str]
 # Sidebar
 # ─────────────────────────────────────────────────────────────────────────────
 
+def _desktop_key_controls(key_env: str, provider_name: str, typed_key: str) -> None:
+    """Remember / forget buttons for the desktop app's saved keys."""
+    saved = DS.get_key(key_env)
+    typed = typed_key.strip()
+    if saved and typed == saved:
+        st.caption("Saved on this computer.")
+        if st.button("Forget saved key", key=f"forget_{key_env}"):
+            DS.forget_key(key_env)
+            st.rerun()
+    elif typed:
+        if st.button("Remember this key on this computer", key=f"remember_{key_env}"):
+            if key_env == "ANTHROPIC_API_KEY":
+                ok, msg = DS.validate_anthropic_key(typed)
+                if not ok:
+                    st.error(msg)
+                    return
+            DS.save_key(key_env, typed)
+            st.toast(f"{provider_name} key saved.")
+            st.rerun()
+
+
+def _first_run_key_dialog() -> None:
+    """Desktop first run: ask for a Claude API key in plain language."""
+
+    @st.dialog("Connect pAIper to Claude", width="medium", dismissible=False)
+    def _dlg() -> None:
+        st.markdown(
+            "pAIper uses **Claude** to review your paper. It needs your own Claude API key "
+            "(a password-like code). You only do this once.\n\n"
+            "1. Click **Get my Claude key** below and sign in (or create a free account).\n"
+            "2. Click **Create Key**, give it any name, then **copy** it.\n"
+            "3. Paste it here and click **Save key**.\n\n"
+            "*Reviews are billed by Anthropic to your account (add credit under "
+            "Billing). Cost depends on paper length and model; pAIper shows a running estimate, and Sonnet or Haiku cost less than Opus.*"
+        )
+        st.link_button("Get my Claude key", "https://console.anthropic.com/settings/keys")
+        key = st.text_input("Your Claude API key", type="password", placeholder="sk-ant-...")
+        c1, c2 = st.columns(2)
+        with c1:
+            if st.button("Save key", type="primary", use_container_width=True):
+                with st.spinner("Checking your key…"):
+                    ok, msg = DS.validate_anthropic_key(key)
+                if ok:
+                    DS.save_key("ANTHROPIC_API_KEY", key)
+                    st.session_state.key_setup_done = True
+                    st.rerun()
+                else:
+                    st.error(msg)
+        with c2:
+            if st.button("Skip for now", use_container_width=True):
+                st.session_state.key_setup_done = True
+                st.rerun()
+        st.caption(
+            "Prefer a free option (Google Gemini) or another provider? Skip, then pick it "
+            "under **Model & Privacy** in the left sidebar. Your key is stored only in "
+            "Windows Credential Manager on this computer."
+        )
+
+    _dlg()
+
+
 def render_sidebar() -> dict:
     with st.sidebar:
         C.sidebar_header("Workflow", "sliders")
@@ -200,13 +267,25 @@ own machine, then choose **Ollama / Local**. On the hosted Streamlit app, `local
 belongs to the cloud server, not your device; use the offline app for real local privacy
 or provide a reachable Ollama-compatible endpoint.
 
+"""
+                    + (
+                        """
+*Desktop app: keys you choose to remember are saved in Windows Credential Manager on
+this computer only. They are sent solely to the provider you choose. Reviews use tokens
+billed to your own account.*
+"""
+                        if DESKTOP
+                        else """
 *Your key stays in this browser session only. It is sent solely to the provider you
 choose (and to CrossRef / OpenAlex / Semantic Scholar for citation checks). It is never
 stored or logged by this app. Reviews use tokens billed to your own account.*
 """
+                    )
                 )
 
-            provider_name = st.selectbox("Provider", list(PROVIDERS.keys()), index=0)
+            provider_names = list(PROVIDERS.keys())
+            default_provider = provider_names.index("Anthropic") if DESKTOP else 0
+            provider_name = st.selectbox("Provider", provider_names, index=default_provider)
             prov = PROVIDERS[provider_name]
             st.caption(prov["note"])
 
@@ -218,6 +297,8 @@ stored or logged by this app. Reviews use tokens billed to your own account.*
                     placeholder="paste your key...",
                 )
                 st.markdown(f"[Get a {provider_name} key]({prov['signup_url']})")
+                if DESKTOP:
+                    _desktop_key_controls(prov["key_env"], provider_name, api_key)
                 model = st.selectbox("Model", prov["models"])
                 custom_model = st.text_input(
                     "Custom model ID (optional)",
@@ -685,6 +766,12 @@ def main() -> None:
                 if st.button("Start Review", type="primary", use_container_width=True, key="intro_start_fallback"):
                     mark_intro_seen()
                     st.rerun()
+    elif (
+        DESKTOP
+        and not st.session_state.get("key_setup_done")
+        and not any(os.environ.get(k) for k in DS.KNOWN_KEYS)
+    ):
+        _first_run_key_dialog()
 
     C.hero()
     cfg = render_sidebar()

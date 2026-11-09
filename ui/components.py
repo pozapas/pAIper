@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import html
 import math
+import os
 from functools import lru_cache
 from pathlib import Path
 
@@ -305,7 +306,7 @@ def intro_popup() -> None:
     <h2>Pressure-test before peer review.</h2>
     <p class="intro-lede">pAIper produces an editor-style readiness report: venue alignment,
     citation integrity, claim risk, method gaps, and ranked revision actions.</p>
-    <div class="intro-note">{ic("lock",14)}<span>Session-only API key; citation checks use public scholarly indexes.</span></div>
+    <div class="intro-note">{ic("lock",14)}<span>{"API key saved only on this computer" if os.environ.get("PAIPER_DESKTOP") == "1" else "Session-only API key"}; citation checks use public scholarly indexes.</span></div>
     <div class="intro-flow">{workflow_html}</div>
     <div class="intro-venue-row">
       <span>Built for venues</span>

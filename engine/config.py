@@ -65,10 +65,10 @@ PROVIDERS: dict[str, dict] = {
         "signup_url": "https://console.anthropic.com/settings/keys",
         "free_models_url": "",
         "models": [
-            "claude-opus-4-7",
-            "claude-sonnet-4-6",
-            "claude-sonnet-4-5",
-            "claude-haiku-4-5-20251001",
+            "claude-opus-5-5",
+            "claude-sonnet-5-5",
+            "claude-haiku-5-5",
+            "claude-fable-5-1",
         ],
     },
     "Mistral": {
@@ -185,7 +185,13 @@ DEFAULT_DEPTH = "standard"
 
 # Approx prices ($/1M tokens) for the cost meter. Best-effort; "" => unknown.
 APPROX_PRICE_PER_MTOK: dict[str, tuple[float, float]] = {
-    # (prompt, completion)
+    # (prompt, completion) — first matching substring wins, so specific keys go first.
+    "fable-5": (10.0, 50.0),
+    "opus-5-5": (4.0, 20.0),
+    "opus-5": (5.0, 25.0),
+    "opus-4-": (5.0, 25.0),
+    "sonnet-5": (2.0, 10.0),
+    "haiku-5": (0.1, 0.5),
     "opus": (15.0, 75.0),
     "sonnet": (3.0, 15.0),
     "haiku": (0.8, 4.0),
