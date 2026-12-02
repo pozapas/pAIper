@@ -6,7 +6,7 @@
 #
 # Usage (from the repo root):  powershell -ExecutionPolicy Bypass -File desktop\build_installer.ps1
 param(
-    [string]$Version = "1.0.0",
+    [string]$Version = "1.3.0",
     [string]$WorkDir = "$env:TEMP\paiper-build"
 )
 $ErrorActionPreference = "Stop"
