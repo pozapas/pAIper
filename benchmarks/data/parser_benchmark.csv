@@ -1,0 +1,7 @@
+parser,display_equations_correct,display_equations_total,tables_correct,tables_total,line_number_artifacts,seconds_4_pages,seconds_per_page,eq_BIC,eq_NOTEARS,eq_ROUGE-N,eq_BERTScore,eq_SBERT,eq_Linear_interpolation,eq_SARIMA
+PyMuPDF4LLM,0,7,2,2,14,3.7,0.9,0,0,0,0,0,0,0
+Docling (standard),0,7,2,2,31,29.8,7.5,0,0,0,0,0,0,0
+Docling + formula model,2,7,2,2,31,236.0,59.0,0,0,0,1,1,0,0
+Granite-Docling (MLX),6,7,2,2,31,26.0,6.5,1,1,1,1,1,0,1
+PaddleOCR-VL 1.6 (MLX),6,7,0,2,3,8.2,2.0,1,1,1,1,1,1,0
+Chandra OCR 2 (MLX),6,7,2,2,0,43.7,10.9,1,1,1,1,1,1,0
