@@ -12,3 +12,9 @@ python-docx>=1.1.0
 reportlab>=4.0.0
 anthropic>=0.70.0
 keyring>=25.0
+# Local layout-aware parsers (Granite-Docling, Chandra OCR 2, Word with tables/equations).
+# Apple-silicon Macs only; elsewhere pAIper falls back to PyMuPDF / python-docx / Mistral OCR.
+docling>=2.60 ; sys_platform == "darwin" and platform_machine == "arm64"
+mlx-vlm>=0.3 ; sys_platform == "darwin" and platform_machine == "arm64"
+# Serves models exo does not support yet (e.g. Meta Muse Glimmer) on this Mac.
+mlx-lm>=0.32 ; sys_platform == "darwin" and platform_machine == "arm64"

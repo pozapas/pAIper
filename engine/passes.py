@@ -24,8 +24,12 @@ from .rubric import (
 _MIN_SECTION_CHARS = 600
 
 
-def _context_for(paper: ParsedPaper, spec: PassSpec, budget_tokens: int) -> str:
-    """Assemble the most relevant text for a dimension, with full-text fallback."""
+def _context_for(paper: ParsedPaper, spec: PassSpec, budget_tokens: int,
+                 full_context_tokens: int = 0) -> str:
+    """Text for a dimension: the whole paper when it fits the full-context budget
+    (long-context models review best with everything in view), else the focused sections."""
+    if full_context_tokens and paper.tokens <= full_context_tokens:
+        return paper.full_text
     focused = paper.section_text(*spec.sections)
     if len(focused) < _MIN_SECTION_CHARS:
         focused = paper.full_text
@@ -61,13 +65,15 @@ def run_dimension(
     *,
     budget_tokens: int,
     max_output_tokens: int,
+    full_context_tokens: int = 0,
 ) -> DimensionResult:
     """Run one rubric dimension. Always returns a DimensionResult."""
-    context = _context_for(paper, spec, budget_tokens)
+    context = _context_for(paper, spec, budget_tokens, full_context_tokens)
+    scope = "full paper" if context is paper.full_text else "relevant sections"
     system = build_system(spec.criteria + "\n\n" + JSON_INSTRUCTIONS)
     user = (
         f"PAPER TITLE: {paper.title}\n\n"
-        f"--- PAPER TEXT (relevant sections) ---\n{context}\n--- END ---\n\n"
+        f"--- PAPER TEXT ({scope}) ---\n{context}\n--- END ---\n\n"
         f"Review the dimension described in your instructions and return the JSON object."
     )
     result = DimensionResult(key=spec.key, label=spec.label, weight=spec.weight)
@@ -120,14 +126,18 @@ Mark each as a finding with the offending verbatim quote in "evidence".
 Score 10 = every claim is traceable to evidence; lower as unsupported/contradictory claims accumulate."""
 
 
-def run_correctness(paper: ParsedPaper, llm: LLMClient, *, budget_tokens: int, max_output_tokens: int) -> DimensionResult:
+def run_correctness(paper: ParsedPaper, llm: LLMClient, *, budget_tokens: int, max_output_tokens: int,
+                    full_context_tokens: int = 0) -> DimensionResult:
     spec = PassSpec("correctness", "Technical Correctness", 1.1,
                     ("methods", "results", "background"), _CORRECTNESS_CRITERIA)
-    return run_dimension(spec, paper, llm, budget_tokens=budget_tokens, max_output_tokens=max_output_tokens)
+    return run_dimension(spec, paper, llm, budget_tokens=budget_tokens, max_output_tokens=max_output_tokens,
+                         full_context_tokens=full_context_tokens)
 
 
-def run_hallucination(paper: ParsedPaper, llm: LLMClient, *, budget_tokens: int, max_output_tokens: int) -> DimensionResult:
+def run_hallucination(paper: ParsedPaper, llm: LLMClient, *, budget_tokens: int, max_output_tokens: int,
+                      full_context_tokens: int = 0) -> DimensionResult:
     spec = PassSpec("hallucination", "Claim Integrity & Consistency", 1.1,
                     ("abstract", "results", "discussion", "conclusion", "introduction"),
                     _HALLUCINATION_CRITERIA)
-    return run_dimension(spec, paper, llm, budget_tokens=budget_tokens, max_output_tokens=max_output_tokens)
+    return run_dimension(spec, paper, llm, budget_tokens=budget_tokens, max_output_tokens=max_output_tokens,
+                         full_context_tokens=full_context_tokens)
