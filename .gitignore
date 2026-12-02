@@ -39,3 +39,8 @@ build/
 *.egg-info/
 
 OpenAIReview-main/
+
+# benchmark inputs and outputs stay local (manuscripts are unpublished)
+benchmarks/testset/
+benchmarks/runs/
+benchmarks/.paiper_data/

@@ -47,7 +47,7 @@ DESKTOP = DS.is_desktop()
 if DESKTOP:
     DS.load_saved_keys()
 
-from engine.config import DEPTHS, OCR_METHODS, PROVIDERS, env_var_for
+from engine.config import DEPTHS, LOCAL_PROVIDER_NAME, OCR_METHODS, PROVIDERS, env_var_for
 from engine.engine import ReviewOptions, run_citation_audit, run_review
 from engine.llm import LLMClient
 from engine.report import ReviewReport
@@ -56,6 +56,7 @@ from engine.exporters.docx_export import report_to_docx
 from engine.exporters.branding import GENERATED_BY, GITHUB_ICON_URL, PAIPER_REPO_LABEL, PAIPER_REPO_URL
 from ui import components as C
 from ui.theme import inject as inject_theme
+from ui.local_models_ui import render_local_picker
 
 # Optional modules (land in later milestones); guard so the app always runs.
 try:
@@ -193,7 +194,7 @@ def _first_run_key_dialog() -> None:
         st.caption(
             "Prefer a free option (Google Gemini) or another provider? Skip, then pick it "
             "under **Model & Privacy** in the left sidebar. Your key is stored only in "
-            "Windows Credential Manager on this computer."
+            f"{DS.KEY_STORE_NAME} on this computer."
         )
 
     _dlg()
@@ -237,6 +238,8 @@ def render_sidebar() -> dict:
         base_url = ""
         custom_model = ""
         model = ""
+        local_model = None
+        local_endpoint = None
 
         if show_model_controls:
             C.sidebar_header(
@@ -270,7 +273,7 @@ or provide a reachable Ollama-compatible endpoint.
 """
                     + (
                         """
-*Desktop app: keys you choose to remember are saved in Windows Credential Manager on
+*Desktop app: keys you choose to remember are saved in your system key store on
 this computer only. They are sent solely to the provider you choose. Reviews use tokens
 billed to your own account.*
 """
@@ -284,12 +287,20 @@ stored or logged by this app. Reviews use tokens billed to your own account.*
                 )
 
             provider_names = list(PROVIDERS.keys())
-            default_provider = provider_names.index("Anthropic") if DESKTOP else 0
+            if DESKTOP and DS.prefers_local_models():
+                default_provider = provider_names.index(LOCAL_PROVIDER_NAME)
+            elif DESKTOP:
+                default_provider = provider_names.index("Anthropic")
+            else:
+                default_provider = 0
             provider_name = st.selectbox("Provider", provider_names, index=default_provider)
             prov = PROVIDERS[provider_name]
             st.caption(prov["note"])
 
-            if _provider_requires_key(prov):
+            if prov["provider_id"] == "local":
+                local_model, local_endpoint = render_local_picker()
+                model = local_model.model_id if local_model else ""
+            elif _provider_requires_key(prov):
                 api_key = st.text_input(
                     f"{provider_name} API key",
                     type="password",
@@ -399,9 +410,12 @@ stored or logged by this app. Reviews use tokens billed to your own account.*
             )
 
         with st.expander("Advanced", expanded=False):
+            from engine.doc_parsers import available as _parsers_available
+
+            _avail = _parsers_available()
             ocr_method = st.selectbox(
                 "PDF parsing engine",
-                list(OCR_METHODS.keys()),
+                [k for k in OCR_METHODS if not OCR_METHODS[k].get("local_only") or _avail.get(k)],
                 format_func=lambda k: OCR_METHODS[k]["label"],
                 help="Only affects PDF inputs.",
             )
@@ -443,6 +457,8 @@ stored or logged by this app. Reviews use tokens billed to your own account.*
             "api_key": api_key.strip(),
             "base_url": _normalize_ollama_url(base_url) if prov["provider_id"] == "ollama" else base_url.strip(),
             "model": (custom_model.strip() or model),
+            "local_model": local_model,
+            "local_endpoint": local_endpoint,
             "run_mode": run_mode,
             "depth": depth,
             "venue_id": venue_id,
@@ -768,6 +784,7 @@ def main() -> None:
                     st.rerun()
     elif (
         DESKTOP
+        and not DS.prefers_local_models()
         and not st.session_state.get("key_setup_done")
         and not any(os.environ.get(k) for k in DS.KNOWN_KEYS)
     ):
@@ -834,6 +851,9 @@ def main() -> None:
         if needs_llm and cfg["provider_id"] == "ollama" and not cfg["base_url"]:
             st.error("Please enter an Ollama endpoint, for example http://localhost:11434.")
             return
+        if needs_llm and cfg["provider_id"] == "local" and cfg["local_model"] is None:
+            st.error("Pick a local model in the sidebar, or add one under Manage local models.")
+            return
         if needs_llm and cfg["provider_id"] == "ollama" and not cfg["model"]:
             st.error("No Ollama models were found. First install a model with `ollama pull <model-name>`.")
             return
@@ -872,6 +892,8 @@ def main() -> None:
                 model=cfg["model"],
                 api_key=cfg["api_key"],
                 base_url=cfg["base_url"],
+                local_model=cfg["local_model"],
+                local_endpoint=cfg["local_endpoint"],
                 reasoning_effort=cfg["reasoning"],
                 default_max_tokens=DEPTHS[cfg["depth"]].max_output_tokens,
             )

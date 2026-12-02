@@ -1,15 +1,17 @@
-"""Settings for the installed Windows desktop build of pAIper.
+"""Settings for the installed desktop builds of pAIper (Windows and macOS).
 
 Only active when the desktop launcher sets PAIPER_DESKTOP=1, so the hosted
-Streamlit app is unaffected. API keys are kept in Windows Credential Manager
-(via `keyring`); if that is unavailable they fall back to a per-user file in
-%APPDATA%\\pAIper, never in the install folder.
+Streamlit app is unaffected. API keys are kept in the system key store via
+`keyring` (Windows Credential Manager / macOS Keychain); if that is unavailable
+they fall back to a per-user file in the pAIper data folder, never in the
+install folder.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import sys
 from pathlib import Path
 
 SERVICE = "pAIper"
@@ -27,11 +29,18 @@ def is_desktop() -> bool:
     return os.environ.get("PAIPER_DESKTOP") == "1"
 
 
+KEY_STORE_NAME = "macOS Keychain" if sys.platform == "darwin" else "Windows Credential Manager"
+
+
+def prefers_local_models() -> bool:
+    """The Mac build defaults to local models (exo cluster / MLX servers)."""
+    return os.environ.get("PAIPER_LOCAL_FIRST") == "1" or sys.platform == "darwin"
+
+
 def data_dir() -> Path:
-    base = os.environ.get("APPDATA") or str(Path.home())
-    d = Path(base) / "pAIper"
-    d.mkdir(parents=True, exist_ok=True)
-    return d
+    from engine.local_models import user_data_dir
+
+    return user_data_dir()
 
 
 def _fallback_file() -> Path:

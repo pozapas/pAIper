@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import threading
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
@@ -24,6 +25,23 @@ import engine  # noqa: F401 — ensures reviewer.* is on sys.path
 from reviewer.client import chat as _chat  # type: ignore
 
 from .config import env_var_for, estimate_cost
+from .local_models import Endpoint, LocalModel, strip_reasoning
+
+# One semaphore per (server, model) so parallel review passes never send more
+# concurrent requests than a local model profile allows.
+_LOCAL_SLOTS: dict[tuple[str, str], threading.BoundedSemaphore] = {}
+_LOCAL_SLOTS_LOCK = threading.Lock()
+
+
+def _local_slot(base_url: str, model: str, size: int) -> threading.BoundedSemaphore:
+    key = (base_url, model)
+    with _LOCAL_SLOTS_LOCK:
+        sem = _LOCAL_SLOTS.get(key)
+        if sem is None or getattr(sem, "_pa_size", None) != size:
+            sem = threading.BoundedSemaphore(max(1, size))
+            sem._pa_size = size  # type: ignore[attr-defined]
+            _LOCAL_SLOTS[key] = sem
+        return sem
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -72,15 +90,18 @@ def safe_json(text: str, expected: type = dict) -> Any | None:
                 return val
         except json.JSONDecodeError:
             pass
-        # scan for first balanced structure of the expected kind
-        for i, ch in enumerate(cand):
-            if ch == opener:
-                try:
-                    val, _ = decoder.raw_decode(cand, i)
-                except json.JSONDecodeError:
-                    continue
+        # scan for a balanced structure of the expected kind. Only accept one that covers
+        # most of the text: if the outer object is malformed, a nested piece (e.g. one
+        # finding) must not be mistaken for the whole answer — return None so the caller's
+        # repair retry runs instead.
+        i = cand.find(opener)  # the outermost structure starts at the first opener
+        if i != -1:
+            try:
+                val, _ = decoder.raw_decode(cand, i)
                 if isinstance(val, expected):
                     return val
+            except json.JSONDecodeError:
+                pass
         # also accept a dict when a list was requested if it wraps a list
         if expected is list:
             try:
@@ -134,8 +155,16 @@ class LLMClient:
     default_max_tokens: int = 6144
     base_url: str = ""
     usage: Usage = field(default_factory=Usage)
+    # Set for provider_id == "local": the saved model profile and its server.
+    local_model: LocalModel | None = None
+    local_endpoint: Endpoint | None = None
 
     def __post_init__(self) -> None:
+        if self.provider_id == "local":
+            if self.local_model is None or self.local_endpoint is None:
+                raise ValueError("Local provider needs a saved local model and its endpoint.")
+            self.model = self.local_model.model_id
+            return
         if self.provider_id == "ollama":
             if self.base_url:
                 os.environ["OLLAMA_BASE_URL"] = self.base_url
@@ -159,6 +188,12 @@ class LLMClient:
         if system:
             messages.append({"role": "system", "content": system})
         messages.append({"role": "user", "content": user})
+        if self.provider_id == "local":
+            return self._complete_local(
+                messages,
+                max_tokens=max_tokens or self.default_max_tokens,
+                temperature=temperature,
+            )
         if self.provider_id == "ollama":
             return self._complete_ollama(
                 messages,
@@ -269,6 +304,77 @@ class LLMClient:
         self.usage.add(self.model, prompt_tokens, completion_tokens)
         message = data.get("message") or {}
         return str(message.get("content") or data.get("response") or "")
+
+    def _complete_local(
+        self,
+        messages: list[dict],
+        *,
+        max_tokens: int,
+        temperature: float | None,
+    ) -> str:
+        """OpenAI-compatible call to a local server / exo cluster."""
+        lm, ep = self.local_model, self.local_endpoint
+        assert lm is not None and ep is not None
+        payload: dict[str, Any] = {
+            "model": lm.model_id,
+            "messages": messages,
+            "stream": False,
+            # Reasoning models spend output tokens thinking; never go below the profile floor.
+            "max_tokens": max(int(max_tokens), int(lm.max_output_tokens or 0)),
+        }
+        # Profile temperature wins; with none set, the server's per-model sampling
+        # defaults apply (thinking models are tuned for them).
+        if lm.temperature is not None:
+            payload["temperature"] = lm.temperature
+        effort = lm.reasoning_effort or self.reasoning_effort
+        if effort:
+            payload["reasoning_effort"] = effort
+        payload.update(lm.extra_body or {})
+
+        headers = {"Content-Type": "application/json"}
+        if ep.api_key:
+            headers["Authorization"] = f"Bearer {ep.api_key}"
+        req = urllib.request.Request(
+            f"{ep.v1}/chat/completions",
+            data=json.dumps(payload).encode("utf-8"),
+            headers=headers,
+            method="POST",
+        )
+        with _local_slot(ep.v1, lm.model_id, lm.max_parallel):
+            try:
+                with urllib.request.urlopen(req, timeout=max(60, int(lm.timeout_s))) as resp:
+                    data = json.loads(resp.read().decode("utf-8", errors="replace"))
+            except urllib.error.HTTPError as exc:
+                details = exc.read().decode("utf-8", errors="replace")[:500]
+                hint = ""
+                if exc.code in (404, 400) and ep.kind == "exo":
+                    hint = " Is the model loaded on the cluster? Load it in Manage local models."
+                raise RuntimeError(f"{ep.name} request failed ({exc.code}): {details}{hint}") from exc
+            except TimeoutError as exc:
+                raise RuntimeError(
+                    f"{lm.label} did not answer within {lm.timeout_s}s. Raise the timeout "
+                    "in Manage local models, or pick a faster model."
+                ) from exc
+            except urllib.error.URLError as exc:
+                raise RuntimeError(
+                    f"{ep.name} is not reachable at {ep.v1}. Start the server (for exo: open the EXO app)."
+                ) from exc
+
+        usage = data.get("usage") or {}
+        self.usage.add(f"local:{lm.model_id}", int(usage.get("prompt_tokens") or 0),
+                       int(usage.get("completion_tokens") or 0))
+        choices = data.get("choices") or [{}]
+        message = choices[0].get("message") or {}
+        raw = str(message.get("content") or "")
+        dump_dir = os.environ.get("PAIPER_DEBUG_RAW_DIR")
+        if dump_dir:  # opt-in: keep raw local-model replies for debugging
+            import time as _t
+
+            os.makedirs(dump_dir, exist_ok=True)
+            with open(os.path.join(dump_dir, f"{_t.time():.3f}.json"), "w") as fh:
+                json.dump({"request_tail": messages[-1]["content"][-300:], "raw": raw,
+                           "finish": choices[0].get("finish_reason"), "usage": usage}, fh)
+        return strip_reasoning(raw)
 
     # ── JSON call with repair retry ───────────────────────────────────────────
     def json(

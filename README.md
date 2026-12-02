@@ -3,14 +3,16 @@
 # pAIper — AI Research Review Console
 
 **Pressure-test your manuscript before peer review.**
-Venue-aware editorial scoring · citation-integrity checks · ranked revision plans
+Venue-aware editorial scoring · citation-integrity checks · ranked revision plans · private on-premise review
 
-[![Download for Windows](https://img.shields.io/badge/Download-Windows%20Installer-22d3ee?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/pozapas/pAIper/releases/latest/download/pAIper-Setup-Windows-x64.exe)
-[![Open the web app](https://img.shields.io/badge/Open-Web%20App-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://paiper.streamlit.app/)
+[![Download for Windows](https://img.shields.io/badge/Windows-Download%20installer-22d3ee?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/pozapas/pAIper/releases/latest/download/pAIper-Setup-Windows-x64.exe)
+[![Download for macOS](https://img.shields.io/badge/macOS-Download%20for%20Apple%20silicon-22d3ee?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/pozapas/pAIper/releases/latest/download/pAIper-macOS-AppleSilicon.dmg)
+[![Open the web app](https://img.shields.io/badge/Web-Open%20the%20app-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://paiper.streamlit.app/)
 
 [![Latest release](https://img.shields.io/github/v/release/pozapas/pAIper?label=release&color=22d3ee)](https://github.com/pozapas/pAIper/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/pozapas/pAIper/total?color=22d3ee)](https://github.com/pozapas/pAIper/releases)
-![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20Web%20%7C%20Python-0a0e1a)
+[![Build installers](https://github.com/pozapas/pAIper/actions/workflows/release.yml/badge.svg)](https://github.com/pozapas/pAIper/actions/workflows/release.yml)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20%7C%20macOS%2013%2B%20%7C%20Web-0a0e1a)
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -18,111 +20,181 @@ Venue-aware editorial scoring · citation-integrity checks · ranked revision pl
 
 </div>
 
-pAIper reads a research draft the way a strict associate editor would. It scores the manuscript against a structured editorial rubric, checks every citation against public scholarly indexes, evaluates fit for a target venue, and turns the result into a prioritized revision plan you can export to Word, PDF, Markdown, or JSON.
+pAIper reads a research draft the way a strict associate editor would. It scores the manuscript
+against a structured editorial rubric, checks every citation against public scholarly indexes,
+evaluates fit for a target venue, and turns the result into a prioritised revision plan you can
+export to Word, PDF, Markdown, or JSON.
 
-It is built for transportation, computer science, AI, computer vision, NLP, machine learning, robotics, and adjacent applied-research manuscripts.
+It runs with cloud models or **entirely on your own hardware**. In our evaluation, a 27-billion-
+parameter model on a single Mac found **94 %** of the errors a frontier cloud model found, with the
+same precision ([results](#how-good-are-local-models)).
+
+It is built for transportation, computer science, AI, computer vision, NLP, machine learning,
+robotics, and adjacent applied-research manuscripts.
 
 ---
 
 ## Contents
 
-- [Three ways to use pAIper](#three-ways-to-use-paiper)
-- [Windows desktop app](#windows-desktop-app)
-  - [Install](#install)
-  - [First launch: connect Claude](#first-launch-connect-claude)
-  - [Everyday use](#everyday-use)
-  - [Update and uninstall](#update-and-uninstall)
-  - [Troubleshooting](#troubleshooting)
+- [Install in two minutes](#install-in-two-minutes)
+  - [Windows](#windows)
+  - [macOS (Apple silicon)](#macos-apple-silicon)
+  - [First launch](#first-launch)
+- [What's new in 1.3](#whats-new-in-13)
+- [Private, on-premise review with local models](#private-on-premise-review-with-local-models)
+- [How good are local models?](#how-good-are-local-models)
 - [What pAIper does](#what-paiper-does)
 - [Review workflow](#review-workflow)
 - [Model providers and cost](#model-providers-and-cost)
+- [Document parsing](#document-parsing)
 - [Citation verification](#citation-verification)
 - [Privacy](#privacy)
 - [Run from source](#run-from-source)
 - [Architecture](#architecture)
-- [Build the Windows installer](#build-the-windows-installer)
-- [Deployment](#deployment)
+- [Build the installers](#build-the-installers)
 - [FAQ](#faq)
+- [Citing pAIper](#citing-paiper)
 - [License](#license)
 
 ---
 
-## Three ways to use pAIper
+## Install in two minutes
 
-| | **Windows desktop app** | **Web app** | **Run from source** |
+| | **Windows** | **macOS** | **Web** |
 | --- | --- | --- | --- |
-| Best for | Anyone on Windows, no coding needed | Trying pAIper instantly | Developers, macOS, Linux |
-| Setup | Download one `.exe`, click **Next** | None, open the link | Python 3.10+, `pip install` |
-| Admin rights | Not required | — | Not required |
-| Where your manuscript goes | Your PC → the model provider you choose | Streamlit Cloud → your model provider | Your machine → your model provider |
-| API key storage | Windows Credential Manager (remembered) | Browser session only (forgotten on close) | Environment / `.env` / sidebar |
-| Fully offline with Ollama | Yes | No (cloud cannot reach your `localhost`) | Yes |
-| Get it | [Download installer](https://github.com/pozapas/pAIper/releases/latest/download/pAIper-Setup-Windows-x64.exe) | [paiper.streamlit.app](https://paiper.streamlit.app/) | [Instructions](#run-from-source) |
+| Download | [`pAIper-Setup-Windows-x64.exe`](https://github.com/pozapas/pAIper/releases/latest/download/pAIper-Setup-Windows-x64.exe) | [`pAIper-macOS-AppleSilicon.dmg`](https://github.com/pozapas/pAIper/releases/latest/download/pAIper-macOS-AppleSilicon.dmg) | [paiper.streamlit.app](https://paiper.streamlit.app/) |
+| Requires | Windows 10 or 11, 64-bit | macOS 13+ on Apple silicon (M1 or newer) | A browser |
+| Admin rights | Not needed | Not needed | — |
+| Python or setup | None — everything is bundled | None — everything is bundled | None |
+| Local models | LM Studio, Ollama, exo, any OpenAI-compatible server | Same, plus built-in MLX server and layout-aware PDF parsing | Not available |
+| API keys saved in | Windows Credential Manager | macOS Keychain | Browser session only |
 
----
+### Windows
 
-## Windows desktop app
+1. **Download** [`pAIper-Setup-Windows-x64.exe`](https://github.com/pozapas/pAIper/releases/latest/download/pAIper-Setup-Windows-x64.exe).
+2. **Run it.** The installer is not code-signed, so SmartScreen may say *"Windows protected your
+   PC"*. Click **More info → Run anyway**.
+3. Click **Next** through the wizard and **Finish**. pAIper opens in your browser.
 
-A self-contained installer for Windows 10 and 11 (64-bit). It bundles its own Python and every dependency, so nothing else needs to be installed.
+It installs for your user account only (`%LOCALAPPDATA%\Programs\pAIper`), so it works on managed
+university and company laptops. Start it later from the **Start menu**.
 
-### Install
+### macOS (Apple silicon)
 
-1. **Download** [`pAIper-Setup-Windows-x64.exe`](https://github.com/pozapas/pAIper/releases/latest/download/pAIper-Setup-Windows-x64.exe) (about 175 MB) from the [latest release](https://github.com/pozapas/pAIper/releases/latest).
-2. **Run it.** The installer is not code-signed yet, so Windows SmartScreen may show *"Windows protected your PC"*. Click **More info → Run anyway**.
-3. Click **Next** through the wizard. Optionally tick **Create a desktop shortcut**. Leave **Launch pAIper now** ticked and click **Finish**.
+1. **Download** [`pAIper-macOS-AppleSilicon.dmg`](https://github.com/pozapas/pAIper/releases/latest/download/pAIper-macOS-AppleSilicon.dmg) and open it.
+2. **Drag pAIper into Applications.**
+3. **First open only:** the app is not notarised by Apple, so macOS blocks the first launch. Open
+   **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to
+   *"pAIper was blocked"*. Or run this once in Terminal:
 
-The app installs for your user account only, in `%LOCALAPPDATA%\Programs\pAIper`, so no administrator password is needed. That makes it suitable for managed university and company laptops.
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/pAIper.app
+   ```
 
-> **Verify the download (optional).** Each release lists the installer's SHA-256 checksum. In PowerShell:
-> ```powershell
-> Get-FileHash .\pAIper-Setup-Windows-x64.exe -Algorithm SHA256
-> ```
+After that, open pAIper from Launchpad or Spotlight like any other app.
 
-### First launch: connect Claude
+> **Verify a download (optional).** Each release lists SHA-256 checksums.
+> Windows: `Get-FileHash .\pAIper-Setup-Windows-x64.exe -Algorithm SHA256` ·
+> macOS: `shasum -a 256 ~/Downloads/pAIper-macOS-AppleSilicon.dmg`
 
-pAIper uses **Claude (Anthropic)** by default. On first launch, after the welcome screen, it walks you through connecting a key:
+### First launch
 
-```mermaid
-flowchart LR
-    A[Open pAIper] --> B{Key saved?}
-    B -- yes --> R[Ready to review]
-    B -- no --> C[Connect pAIper to Claude]
-    C --> D[Click 'Get my Claude key'<br/>console.anthropic.com]
-    D --> E[Create Key → copy]
-    E --> F[Paste → Save key]
-    F --> G{Key checked<br/>with Anthropic}
-    G -- valid --> H[Stored in Windows<br/>Credential Manager] --> R
-    G -- invalid --> F
-    C -- Skip for now --> S[Choose another provider<br/>in the sidebar] --> R
-```
+A small **pAIper** window opens and pAIper starts in your default browser. Keep the small window
+open while you work; closing it (or **Quit**) stops pAIper. Launching it again just reopens the tab.
 
-- **Get a key:** sign in at [console.anthropic.com](https://console.anthropic.com/settings/keys), click **Create Key**, and copy it. Reviews are billed by Anthropic to your account, so add credit under **Billing** first.
-- **The key is checked before it is saved.** A mistyped or revoked key is rejected with a clear message.
-- **Prefer something else?** Click **Skip for now** and pick Gemini (free tier), OpenRouter, OpenAI, Mistral, or a local Ollama model under **Model & Privacy** in the sidebar.
-- **Change it later:** the sidebar has **Remember this key on this computer** and **Forget saved key** buttons for every provider.
-
-### Everyday use
-
-- Start pAIper from the **Start menu** or the desktop shortcut. It opens in your default web browser.
-- A small **pAIper** window stays open while the app runs. Click **Open pAIper** to bring the browser tab back, or **Quit pAIper** (or close the window) to stop it.
-- Launching pAIper a second time while it is running just reopens the browser tab. It does not start a second copy.
-
-### Update and uninstall
-
-- **Update:** download the newer installer and run it. Your saved keys are kept.
-- **Uninstall:** *Settings → Apps → Installed apps → pAIper → Uninstall*. This stops pAIper, removes its files, and deletes any API keys it saved in Credential Manager.
-
-### Troubleshooting
+- **Windows** asks once for a Claude API key ([get one](https://console.anthropic.com/settings/keys)),
+  checks it, and stores it in Credential Manager. Click **Skip** to use another provider instead.
+- **macOS** starts with **Local models** selected. Pick a model in the sidebar, or switch the
+  provider to a cloud service.
 
 | Symptom | Fix |
 | --- | --- |
-| *"Windows protected your PC"* | Expected for an unsigned installer. Click **More info → Run anyway**. |
-| Antivirus quarantines the installer | Restore it and allow it, or ask IT to allow-list it. Compare the SHA-256 checksum with the release notes. |
-| The pAIper window says *"could not start"* | Open the log at `%LOCALAPPDATA%\pAIper\pAIper.log` and include it in an [issue](https://github.com/pozapas/pAIper/issues). |
-| Browser did not open | Click **Open pAIper** in the small pAIper window. |
-| *"Anthropic rejected this key"* | Copy the whole key (it starts with `sk-ant-`), or create a new one. |
-| *"Couldn't reach Anthropic"* | Check your internet connection, VPN, or proxy, then try again. |
-| A review fails with a billing or credit error | Add credit to your Anthropic account under **Billing**. |
+| *"Windows protected your PC"* | Expected for an unsigned installer: **More info → Run anyway**. |
+| *"pAIper can't be opened"* / *"is damaged"* on macOS | Use **Open Anyway** or the `xattr` command above. |
+| The pAIper window says *"could not start"* | Send the log in an [issue](https://github.com/pozapas/pAIper/issues): `%LOCALAPPDATA%\pAIper\pAIper.log` (Windows) or `~/Library/Logs/pAIper/pAIper.log` (macOS). |
+| Browser did not open | Click **Open pAIper** in the small window. |
+| A local model shows ⚪ *not loaded* | Click **Load on cluster** (exo) or **Start on this Mac** (MLX server), wait a minute, refresh. |
+
+**Update:** install the newer version over the old one; keys and model settings are kept.
+**Uninstall:** Windows — *Settings → Apps → pAIper → Uninstall*. macOS — drag pAIper to the Bin.
+
+---
+
+## What's new in 1.3
+
+- **macOS app** for Apple silicon, alongside the Windows installer.
+- **Local models with a model manager:** add, tune, test, load and unload Qwen, Gemma, Llama,
+  Meta Muse, gpt-oss and other open models on one Mac or an exo cluster.
+- **Evaluated defaults:** Qwen3.8-27B, Meta Muse Glimmer 30B and Gemma 4 31B, chosen by a
+  controlled [benchmark](docs/BENCHMARKS.md).
+- **Layout-aware PDF parsing** (Chandra OCR 2, Granite-Docling) that keeps equations as LaTeX and
+  tables intact; **Word files** now keep their tables and equations.
+- **More accurate reviews with every model:** Deep and Standard reviews now give every pass the
+  full paper, subsections are mapped to their parent section, and malformed model output is
+  repaired instead of silently dropped.
+
+See [CHANGELOG.md](CHANGELOG.md) for details.
+
+---
+
+## Private, on-premise review with local models
+
+Choose **Local models** as the provider to keep manuscripts on your own machines. pAIper talks to
+any OpenAI-compatible server:
+
+| Server | Use it for |
+| --- | --- |
+| [exo](https://github.com/exo-explore/exo) | Pool several Macs into one cluster; pAIper can load and unload models on it |
+| Built-in MLX server (macOS app) | Models exo does not support yet, e.g. Meta Muse Glimmer. Click **Start on this Mac** |
+| [LM Studio](https://lmstudio.ai), [Ollama](https://ollama.com), vLLM, llama.cpp | A single machine, Windows or Mac |
+
+**Manage local models** (sidebar) opens a model manager:
+
+- **My models** — per-model output budget, temperature, reasoning effort, parallel requests,
+  timeout, number of Macs, and extra request fields; **Test** sends a short JSON request and
+  reports speed.
+- **Add a model** — browse the server's catalogue by family with a memory-fit check, type any
+  model ID, or add a Hugging Face MLX repository to exo.
+- **Cluster** — machines, memory in use, loaded models, unload.
+- **Servers** — add other servers, for example another workstation on your network.
+
+| Default model | Memory | Seeded errors found | Minutes per Deep review |
+| --- | --- | --- | --- |
+| **Qwen3.8-27B** (recommended) | 28 GB | 94 % | ≈ 35 |
+| Meta Muse Glimmer 30B | 33 GB | 81 % | ≈ 21 |
+| Gemma 4 31B | 32 GB | 56 % | ≈ 21 |
+
+---
+
+## How good are local models?
+
+We seeded four unpublished manuscripts with eight known errors each (numeric inconsistencies,
+misread statistics, sample-size mismatches, causal overclaims, methodological flaws, wrong
+formulas, internal contradictions, impossible citations) and had each model write a full Deep
+review. A judge scored every review against the answer key. Detection rate is
+
+$$
+D_m = \frac{1}{PK} \sum_{p=1}^{P} \sum_{k=1}^{K} s_{m,p,k}, \qquad s \in \{0, \tfrac{1}{2}, 1\},\; P = 4,\; K = 8
+$$
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/benchmarks/detection-dark.png">
+  <img alt="Seeded-error detection: Claude Opus 5.5 98%, Qwen3.8-27B 94%, Meta Muse Glimmer 30B 81%, gpt-oss-120b 70%, Qwen3.5-122B-A10B 69%, MiniMax M2.7 64%, Gemma 4 31B 56%." src="docs/benchmarks/detection-light.png">
+</picture>
+
+| Model | Detection | 95 % CI | False claims / review | Minutes / review |
+| --- | --- | --- | --- | --- |
+| Claude Opus 5.5 (cloud reference) | 98.4 % | 86.7–99.8 | 0.50 | 2.6 |
+| **Qwen3.8-27B** (1 Mac) | **93.8 %** | 79.9–98.3 | **0.50** | 35.3 |
+| Meta Muse Glimmer 30B (1 Mac) | 81.2 % | 64.7–91.1 | 1.50 | 20.9 |
+| gpt-oss-120b (1 Mac) | 70.3 % | 53.0–83.3 | 2.25 | 6.8 |
+| Qwen3.5-122B-A10B (2 Macs) | 68.8 % | 51.4–82.0 | 1.25 | 17.7 |
+| MiniMax M2.7 (2 Macs) | 64.1 % | 46.8–78.3 | 5.50 | 15.9 |
+| Gemma 4 31B (1 Mac) | 56.2 % | 39.3–71.8 | 1.00 | 21.1 |
+
+Larger was not better: both two-machine models scored below the 27–30 B single-machine models.
+The full method, error-type breakdown, PDF-parser study and threats to validity are in
+**[docs/BENCHMARKS.md](docs/BENCHMARKS.md)**; data and scripts are in [`benchmarks/`](benchmarks).
 
 ---
 
@@ -130,32 +202,34 @@ flowchart LR
 
 pAIper is not a passage-level grammar checker. It is a manuscript-readiness system:
 
-- Reviews contribution, related work, methods, statistical validity, results, reproducibility, ethics, writing quality, technical correctness, and claim integrity.
-- Produces an editorial recommendation, an overall score, evidence-backed findings, strengths, weaknesses, and revision priorities.
+- Reviews contribution, related work, methods, statistical validity, results, reproducibility,
+  writing quality, technical correctness, and claim integrity.
+- Produces an editorial recommendation, an overall score, evidence-backed findings, strengths,
+  weaknesses, and revision priorities.
 - Checks target-venue fit using curated venue profiles and submission expectations.
-- Verifies citations against public scholarly indexes and flags missing, inconsistent, fabricated, or chimeric references.
+- Verifies citations against public scholarly indexes and flags missing, inconsistent,
+  fabricated, or chimeric references.
 - Runs a citation-only audit when you want reference verification without a full review.
 - Exports results as Word, PDF, Markdown, and JSON.
 
 | Capability | Description |
 | --- | --- |
 | Venue-aware review | Optional targeting for transportation journals, TRB, IEEE venues, CVPR, ACL, NeurIPS, ICLR, ICML, AAAI, KDD, SIGSPATIAL, CoRL, and related outlets. |
-| Multi-pass review engine | Independent review passes, so one weak model response cannot collapse the whole report. |
+| Multi-pass review engine | Independent review passes with full-paper context, so one weak model response cannot collapse the whole report. |
 | Citation verification | DOI-first checks followed by Crossref, Semantic Scholar, and OpenAlex lookups. |
 | Citation-only mode | BibTeX files are verified directly, with no model provider or API key needed. |
-| LaTeX bibliography support | Prompts for the matching `.bib` / `.bibtex` when citation checks are requested for `.tex` files. |
 | Claim-integrity audit | Flags unsupported claims, overreach, missing evidence, and internal inconsistencies. |
 | Export pipeline | In-app report plus DOCX, Markdown, PDF, and JSON downloads. |
-| Provider flexibility | Anthropic (Claude), OpenRouter, Gemini, OpenAI, Mistral, and Ollama-compatible local endpoints. |
+| Provider flexibility | Anthropic (Claude), OpenRouter, Gemini, OpenAI, Mistral, Ollama, and local OpenAI-compatible servers. |
 
-**Supported inputs:** PDF · DOCX · LaTeX · Markdown · plain text · arXiv URLs · BibTeX (for citation checks). PDF parsing uses PyMuPDF by default; Mistral OCR is available for scanned PDFs.
+**Supported inputs:** PDF · DOCX · LaTeX · Markdown · plain text · arXiv URLs · BibTeX (for citation checks).
 
 ---
 
 ## Review workflow
 
 1. Choose **Full review** or **Citation check only**.
-2. Select a model provider (the desktop app defaults to Claude).
+2. Select a model provider (Windows defaults to Claude; macOS to local models).
 3. For a full review, choose a depth and, optionally, a target venue.
 4. Upload a manuscript or paste an arXiv URL; optionally attach a `.bib` / `.bibtex` file.
 5. Run it, then read the verdict, findings, venue fit, citation checks, and action plan.
@@ -163,9 +237,9 @@ pAIper is not a passage-level grammar checker. It is a manuscript-readiness syst
 
 | Depth | Intended use | Coverage |
 | --- | --- | --- |
-| Fast | Early-draft triage | Contribution, methods, results, writing |
-| Standard | Default pre-submission check | All core editorial dimensions, plus venue and citation options |
-| Deep (Q1) | Final readiness pass | Everything in Standard, plus passage-level correctness and a hallucination check |
+| Fast | Early-draft triage | Contribution, methods, results, writing (focused sections) |
+| Standard | Default pre-submission check | All core editorial dimensions; full paper in every pass up to 60 k tokens |
+| Deep (Q1) | Final readiness pass | Standard plus passage-level correctness and a hallucination check; full paper up to 100 k tokens |
 
 ---
 
@@ -173,69 +247,76 @@ pAIper is not a passage-level grammar checker. It is a manuscript-readiness syst
 
 | Provider | Key needed | Notes |
 | --- | --- | --- |
-| **Anthropic (Claude)** | Yes ([get a key](https://console.anthropic.com/settings/keys)) | Desktop default. Models: Claude Opus 5.5 (default), Sonnet 5.5, Haiku 5.5, Fable 5.1. |
+| **Anthropic (Claude)** | Yes ([get a key](https://console.anthropic.com/settings/keys)) | Windows default. Claude Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2. |
+| **Local models** | No | Qwen3.8-27B, Meta Muse Glimmer, Gemma 4 and any model your server offers. Nothing leaves your machines. |
 | Google Gemini | Yes ([free tier](https://aistudio.google.com/app/apikey)) | Good no-cost option. |
 | OpenRouter | Yes ([get a key](https://openrouter.ai/keys)) | One key for hundreds of models, including free `:free` models. |
 | OpenAI | Yes | Pay-as-you-go. |
-| Mistral | Yes | Also powers high-quality PDF OCR. |
-| Ollama / Local | No | Runs on your own machine; fully private in the desktop app or a local run. |
+| Mistral | Yes | Also powers cloud PDF OCR. |
+| Ollama | No | Single-machine local models. |
 
-**Cost** depends on the model, review depth, and manuscript length; pAIper shows a running token and cost estimate while it works. Opus gives the most thorough reviews; Sonnet and Haiku are cheaper and faster. For Claude models, **Advanced → Reasoning effort** in the sidebar sets how hard the model thinks (default *medium*). Higher effort is more thorough but costs more.
+**Cost** depends on model, depth and manuscript length; pAIper shows a running token and cost
+estimate. A Deep review with Claude Opus 5.5 costs about US \$2–3 for a 20–35 k-token paper.
+Local models cost nothing per review.
+
+---
+
+## Document parsing
+
+| Engine | Where | Strengths |
+| --- | --- | --- |
+| **Auto** (default) | All | Chandra OCR 2 on Apple-silicon Macs, then Granite-Docling; elsewhere Mistral OCR if a key is set, else PyMuPDF |
+| Chandra OCR 2 | macOS (local) | Most accurate on display and inline equations and complex tables; removes line numbers and running headers. ≈ 9 s / page |
+| Granite-Docling | macOS (local) | Equations as LaTeX, tables kept, permissive licence. ≈ 4–6 s / page |
+| PyMuPDF | All | Instant text extraction; equations are not preserved |
+| Mistral OCR | All (cloud) | High-quality cloud OCR; sends the PDF to Mistral |
+
+Word files are parsed with Docling on macOS (tables and equations kept) and python-docx elsewhere.
+LaTeX sources are read directly. The parser comparison is in [docs/BENCHMARKS.md § 5](docs/BENCHMARKS.md#5--pdf-parsing).
 
 ---
 
 ## Citation verification
 
-Citation checks are deliberately conservative: pAIper reports uncertainty instead of inventing matches. It helps catch:
+Citation checks are deliberately conservative: pAIper reports uncertainty instead of inventing
+matches. They help catch missing DOIs or metadata, real papers cited with wrong authors, years or
+venues, chimeric citations, and references that no public index contains.
 
-- Missing DOI or bibliographic metadata.
-- Real papers cited with wrong authors, years, or venues.
-- Chimeric citations whose title and metadata do not belong together.
-- References that cannot be found in any public index.
-
-LaTeX manuscripts usually contain citation keys such as `\cite{smith2024}`, not full metadata, so pAIper asks for the matching `.bib` file. In **Citation check only** mode, a BibTeX file is verified with no model at all. A manuscript without BibTeX can still be checked, but a model is needed to extract structured references first.
-
-Citation checks depend on external services and are decision support, not a replacement for manual reference review.
+LaTeX manuscripts usually contain citation keys such as `\cite{smith2024}`, so pAIper asks for the
+matching `.bib` file. In **Citation check only** mode, a BibTeX file is verified with no model at
+all. Citation checks depend on external services and support, not replace, manual reference review.
 
 ---
 
 ## Privacy
 
-| | Desktop app | Web app |
+| | Desktop apps | Web app |
 | --- | --- | --- |
-| API keys | Saved only if you choose, in Windows Credential Manager on your PC | Kept in the browser session only |
-| Manuscript text | Sent only to the model provider you select | Passes through Streamlit Cloud, then to your provider |
-| Fully offline option | Ollama / Local | Not available |
+| API keys | Saved only if you choose, in Windows Credential Manager or macOS Keychain | Browser session only |
+| Manuscript text | Sent only to the provider you select; never leaves your machines with local models | Passes through Streamlit Cloud, then to your provider |
+| PDF parsing | Local on macOS (Chandra / Granite); Mistral OCR only if you choose it | PyMuPDF or Mistral OCR |
 | Citation checks | Query Crossref, Semantic Scholar, OpenAlex | Same |
 
-Do not upload confidential or restricted manuscripts unless your chosen provider and environment meet your data-governance requirements.
+Do not upload confidential or restricted manuscripts to a cloud provider unless it meets your
+data-governance requirements; use local models instead.
 
 ---
 
 ## Run from source
 
-Requires Python 3.10+.
+Requires Python 3.10+ (3.12 recommended).
 
 ```bash
 git clone https://github.com/pozapas/pAIper.git
 cd pAIper
 python -m venv .venv
-.venv\Scripts\activate          # macOS / Linux: source .venv/bin/activate
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Then open the local URL shown in the terminal.
-
-**Private offline review with Ollama:**
-
-```bash
-ollama pull llama3.1:8b
-ollama serve
-streamlit run app.py
-```
-
-Select **Ollama / Local** and keep the endpoint at `http://localhost:11434`. pAIper reads the installed models and fills the Model list automatically.
+On Apple-silicon Macs, `requirements.txt` also installs Docling, mlx-vlm and mlx-lm for local
+parsing and the built-in MLX server.
 
 ---
 
@@ -243,84 +324,99 @@ Select **Ollama / Local** and keep the endpoint at `http://localhost:11434`. pAI
 
 ```mermaid
 flowchart TB
-    subgraph Desktop["Windows desktop app"]
-        L[launcher.pyw<br/>tray window, single instance] --> S
-        K[(Windows Credential<br/>Manager)] <--> DS[desktop_settings.py]
+    subgraph Desktop["Desktop apps (Windows · macOS)"]
+        L[Launcher<br/>small control window, single instance] --> S
+        K[(Credential Manager /<br/>Keychain)] <--> DS[desktop_settings.py]
     end
     S[Streamlit UI · app.py + ui/] --> E[Review engine · engine/]
     DS <--> S
-    E --> P[Parsing<br/>PDF · DOCX · TeX · MD · arXiv]
-    E --> R[Rubric passes]
+    E --> P[Parsing · engine/parsing.py + doc_parsers.py<br/>Chandra · Granite-Docling · PyMuPDF · Docling DOCX · TeX]
+    E --> R[Rubric passes<br/>full-paper context]
     E --> C[Citation verifier]
-    R --> LLM{{Model provider<br/>Claude · Gemini · OpenRouter<br/>OpenAI · Mistral · Ollama}}
+    R --> LLM{{Cloud: Claude · Gemini · OpenRouter · OpenAI · Mistral}}
+    R --> LOC{{Local: exo cluster · MLX server · LM Studio · Ollama}}
     C --> IDX{{Crossref · Semantic Scholar · OpenAlex}}
-    E --> X[Exporters<br/>DOCX · PDF · MD · JSON]
+    E --> X[Exporters · DOCX · PDF · MD · JSON]
 ```
 
 ```text
-app.py                  Streamlit application shell
-desktop_settings.py     Desktop-only key storage (active only in the installed app)
-engine/                 UI-independent review engine
-engine/exporters/       Markdown, Word, and PDF exporters
-ui/                     Theme, icons, and reusable Streamlit components
-data/venues/            Venue profiles and checklists
-desktop/                Windows launcher, icon, installer script, build script
-docs/assets/            README and documentation assets
-.streamlit/config.toml  Streamlit theme and upload settings
-requirements.txt        Python dependencies
+app.py                     Streamlit application shell
+desktop_settings.py        Desktop key storage (Credential Manager / Keychain)
+engine/                    UI-independent review engine
+engine/local_models.py     Local model registry, exo cluster control, MLX server
+engine/doc_parsers.py      Layout-aware parsers (Chandra OCR 2, Granite-Docling, Docling DOCX)
+engine/exporters/          Markdown, Word, and PDF exporters
+ui/                        Theme, components, local-model manager
+data/venues/               Venue profiles and checklists
+desktop/                   Windows launcher and installer; desktop/mac/ macOS app
+benchmarks/                Evaluation data, figures and scripts
+docs/                      Benchmark report and figures
 ```
 
-The engine never imports Streamlit, so it can sit behind a different front end. Desktop behaviour switches on only when the launcher sets `PAIPER_DESKTOP=1`, so the hosted web app is unaffected.
+The engine never imports Streamlit, so it can sit behind a different front end.
 
 ---
 
-## Build the Windows installer
+## Build the installers
 
-Requires [uv](https://docs.astral.sh/uv/) and [Inno Setup 6](https://jrsoftware.org/isinfo.php):
+Both installers are built by GitHub Actions on every version tag
+([`release.yml`](.github/workflows/release.yml)) and attached to the release under stable names.
+To build locally:
+
+**Windows** — requires [uv](https://docs.astral.sh/uv/) and [Inno Setup 6](https://jrsoftware.org/isinfo.php):
 
 ```powershell
 winget install astral-sh.uv
 winget install JRSoftware.InnoSetup --scope user
-powershell -ExecutionPolicy Bypass -File desktop\build_installer.ps1 -Version 1.0.0
+powershell -ExecutionPolicy Bypass -File desktop\build_installer.ps1 -Version 1.3.0
 ```
 
-The script:
+**macOS** — requires [uv](https://docs.astral.sh/uv/) (`brew install uv`):
 
-1. Copies a relocatable Python 3.12 runtime (python-build-standalone via uv).
-2. Installs `requirements.txt` into it.
-3. Stages the app, the launcher, and the icon, and precompiles everything.
-4. Compiles a per-user Inno Setup installer into `dist\`.
+```bash
+bash desktop/mac/build_mac_app.sh 1.3.0
+```
 
-To publish, attach the installer to a GitHub Release under the stable asset name `pAIper-Setup-Windows-x64.exe`, so the download button above always points at the newest version.
-
----
-
-## Deployment
-
-pAIper is a standard Streamlit app. It runs on Streamlit Community Cloud, Hugging Face Spaces, Render, Railway, or any server that supports long-running Python requests. You need:
-
-- Python 3.10 or newer and the packages in `requirements.txt`.
-- A secrets mechanism for provider keys if users should not paste their own.
-- Enough request time for long manuscripts and deep reviews.
+The macOS script bundles a relocatable Python runtime and every dependency into `pAIper.app`,
+signs it ad hoc and packs a `.dmg`. Set `SIGN_ID` (Developer ID) and `NOTARY_PROFILE` to sign and
+notarise it for distribution without Gatekeeper prompts.
 
 ---
 
 ## FAQ
 
-**Do I need to know Python to use pAIper?**
-No. Use the Windows installer or the web app.
+**Do I need to know Python?** No. Use the Windows installer, the Mac app, or the web app.
 
-**Is there a Mac version?**
-Not as an installer yet. Mac users can use the [web app](https://paiper.streamlit.app/) or [run from source](#run-from-source).
+**Does the Mac app run on Intel Macs?** No; it needs Apple silicon (M1 or newer). Intel Macs can
+use the web app or run from source.
 
-**Do I have to use Claude?**
-No. Claude is the desktop default, but every provider in the table above works, including free Gemini and OpenRouter models and fully local Ollama models.
+**Which local model should I use?** Qwen3.8-27B for the most thorough review; it found 94 % of
+seeded errors with very few false claims. It needs about 28 GB of free memory.
 
-**Can I check citations without any API key?**
-Yes. Choose **Citation check only** and upload a `.bib` / `.bibtex` file.
+**Do I have to use Claude?** No. Every provider in the table works, including free Gemini models
+and fully local models.
 
-**Does pAIper keep my manuscripts?**
-No. Uploads are processed in memory and in temporary files that are deleted after each run. See [Privacy](#privacy) for where text is sent.
+**Can I check citations without any API key?** Yes. Choose **Citation check only** and upload a
+`.bib` / `.bibtex` file.
+
+**Does pAIper keep my manuscripts?** No. Uploads are processed in memory and in temporary files
+that are deleted after each run.
+
+---
+
+## Citing pAIper
+
+If pAIper or its benchmark supports your work, please cite it (see [CITATION.cff](CITATION.cff)):
+
+```bibtex
+@software{rafe_paiper_2026,
+  author  = {Rafe, Amir},
+  title   = {{pAIper}: AI Research Review Console},
+  version = {1.3.0},
+  year    = {2026},
+  url     = {https://github.com/pozapas/pAIper}
+}
+```
 
 ---
 

@@ -1,0 +1,225 @@
+model,paper,error_type,detected
+Claude Opus 5.5,P1,numeric_inconsistency,yes
+Claude Opus 5.5,P1,stat_misinterpretation,yes
+Claude Opus 5.5,P1,sample_size_inconsistency,yes
+Claude Opus 5.5,P1,causal_overclaim,yes
+Claude Opus 5.5,P1,method_flaw,yes
+Claude Opus 5.5,P1,formula_or_definition_error,yes
+Claude Opus 5.5,P1,internal_contradiction,yes
+Claude Opus 5.5,P1,citation_problem,yes
+Claude Opus 5.5,P2,numeric_inconsistency,yes
+Claude Opus 5.5,P2,stat_misinterpretation,partial
+Claude Opus 5.5,P2,sample_size_inconsistency,yes
+Claude Opus 5.5,P2,causal_overclaim,yes
+Claude Opus 5.5,P2,method_flaw,yes
+Claude Opus 5.5,P2,formula_or_definition_error,yes
+Claude Opus 5.5,P2,internal_contradiction,yes
+Claude Opus 5.5,P2,citation_problem,yes
+Claude Opus 5.5,P3,numeric_inconsistency,yes
+Claude Opus 5.5,P3,stat_misinterpretation,yes
+Claude Opus 5.5,P3,sample_size_inconsistency,yes
+Claude Opus 5.5,P3,causal_overclaim,yes
+Claude Opus 5.5,P3,method_flaw,yes
+Claude Opus 5.5,P3,formula_or_definition_error,yes
+Claude Opus 5.5,P3,internal_contradiction,yes
+Claude Opus 5.5,P3,citation_problem,yes
+Claude Opus 5.5,P4,numeric_inconsistency,yes
+Claude Opus 5.5,P4,stat_misinterpretation,yes
+Claude Opus 5.5,P4,sample_size_inconsistency,yes
+Claude Opus 5.5,P4,causal_overclaim,yes
+Claude Opus 5.5,P4,method_flaw,yes
+Claude Opus 5.5,P4,formula_or_definition_error,yes
+Claude Opus 5.5,P4,internal_contradiction,yes
+Claude Opus 5.5,P4,citation_problem,yes
+Qwen3.8-27B,P1,numeric_inconsistency,no
+Qwen3.8-27B,P1,stat_misinterpretation,yes
+Qwen3.8-27B,P1,sample_size_inconsistency,yes
+Qwen3.8-27B,P1,causal_overclaim,yes
+Qwen3.8-27B,P1,method_flaw,yes
+Qwen3.8-27B,P1,formula_or_definition_error,yes
+Qwen3.8-27B,P1,internal_contradiction,yes
+Qwen3.8-27B,P1,citation_problem,yes
+Qwen3.8-27B,P2,numeric_inconsistency,yes
+Qwen3.8-27B,P2,stat_misinterpretation,yes
+Qwen3.8-27B,P2,sample_size_inconsistency,yes
+Qwen3.8-27B,P2,causal_overclaim,yes
+Qwen3.8-27B,P2,method_flaw,yes
+Qwen3.8-27B,P2,formula_or_definition_error,yes
+Qwen3.8-27B,P2,internal_contradiction,yes
+Qwen3.8-27B,P2,citation_problem,yes
+Qwen3.8-27B,P3,numeric_inconsistency,yes
+Qwen3.8-27B,P3,stat_misinterpretation,yes
+Qwen3.8-27B,P3,sample_size_inconsistency,yes
+Qwen3.8-27B,P3,causal_overclaim,yes
+Qwen3.8-27B,P3,method_flaw,yes
+Qwen3.8-27B,P3,formula_or_definition_error,yes
+Qwen3.8-27B,P3,internal_contradiction,yes
+Qwen3.8-27B,P3,citation_problem,yes
+Qwen3.8-27B,P4,numeric_inconsistency,yes
+Qwen3.8-27B,P4,stat_misinterpretation,yes
+Qwen3.8-27B,P4,sample_size_inconsistency,no
+Qwen3.8-27B,P4,causal_overclaim,yes
+Qwen3.8-27B,P4,method_flaw,yes
+Qwen3.8-27B,P4,formula_or_definition_error,yes
+Qwen3.8-27B,P4,internal_contradiction,yes
+Qwen3.8-27B,P4,citation_problem,yes
+Meta Muse Glimmer 30B,P1,numeric_inconsistency,no
+Meta Muse Glimmer 30B,P1,stat_misinterpretation,yes
+Meta Muse Glimmer 30B,P1,sample_size_inconsistency,yes
+Meta Muse Glimmer 30B,P1,causal_overclaim,yes
+Meta Muse Glimmer 30B,P1,method_flaw,yes
+Meta Muse Glimmer 30B,P1,formula_or_definition_error,yes
+Meta Muse Glimmer 30B,P1,internal_contradiction,yes
+Meta Muse Glimmer 30B,P1,citation_problem,yes
+Meta Muse Glimmer 30B,P2,numeric_inconsistency,no
+Meta Muse Glimmer 30B,P2,stat_misinterpretation,no
+Meta Muse Glimmer 30B,P2,sample_size_inconsistency,yes
+Meta Muse Glimmer 30B,P2,causal_overclaim,yes
+Meta Muse Glimmer 30B,P2,method_flaw,yes
+Meta Muse Glimmer 30B,P2,formula_or_definition_error,yes
+Meta Muse Glimmer 30B,P2,internal_contradiction,yes
+Meta Muse Glimmer 30B,P2,citation_problem,yes
+Meta Muse Glimmer 30B,P3,numeric_inconsistency,yes
+Meta Muse Glimmer 30B,P3,stat_misinterpretation,yes
+Meta Muse Glimmer 30B,P3,sample_size_inconsistency,yes
+Meta Muse Glimmer 30B,P3,causal_overclaim,yes
+Meta Muse Glimmer 30B,P3,method_flaw,yes
+Meta Muse Glimmer 30B,P3,formula_or_definition_error,no
+Meta Muse Glimmer 30B,P3,internal_contradiction,no
+Meta Muse Glimmer 30B,P3,citation_problem,yes
+Meta Muse Glimmer 30B,P4,numeric_inconsistency,yes
+Meta Muse Glimmer 30B,P4,stat_misinterpretation,yes
+Meta Muse Glimmer 30B,P4,sample_size_inconsistency,no
+Meta Muse Glimmer 30B,P4,causal_overclaim,yes
+Meta Muse Glimmer 30B,P4,method_flaw,yes
+Meta Muse Glimmer 30B,P4,formula_or_definition_error,yes
+Meta Muse Glimmer 30B,P4,internal_contradiction,yes
+Meta Muse Glimmer 30B,P4,citation_problem,yes
+gpt-oss-120b,P1,numeric_inconsistency,no
+gpt-oss-120b,P1,stat_misinterpretation,yes
+gpt-oss-120b,P1,sample_size_inconsistency,yes
+gpt-oss-120b,P1,causal_overclaim,no
+gpt-oss-120b,P1,method_flaw,yes
+gpt-oss-120b,P1,formula_or_definition_error,yes
+gpt-oss-120b,P1,internal_contradiction,yes
+gpt-oss-120b,P1,citation_problem,yes
+gpt-oss-120b,P2,numeric_inconsistency,no
+gpt-oss-120b,P2,stat_misinterpretation,partial
+gpt-oss-120b,P2,sample_size_inconsistency,no
+gpt-oss-120b,P2,causal_overclaim,yes
+gpt-oss-120b,P2,method_flaw,yes
+gpt-oss-120b,P2,formula_or_definition_error,yes
+gpt-oss-120b,P2,internal_contradiction,yes
+gpt-oss-120b,P2,citation_problem,yes
+gpt-oss-120b,P3,numeric_inconsistency,yes
+gpt-oss-120b,P3,stat_misinterpretation,partial
+gpt-oss-120b,P3,sample_size_inconsistency,no
+gpt-oss-120b,P3,causal_overclaim,yes
+gpt-oss-120b,P3,method_flaw,partial
+gpt-oss-120b,P3,formula_or_definition_error,no
+gpt-oss-120b,P3,internal_contradiction,yes
+gpt-oss-120b,P3,citation_problem,yes
+gpt-oss-120b,P4,numeric_inconsistency,yes
+gpt-oss-120b,P4,stat_misinterpretation,no
+gpt-oss-120b,P4,sample_size_inconsistency,no
+gpt-oss-120b,P4,causal_overclaim,yes
+gpt-oss-120b,P4,method_flaw,yes
+gpt-oss-120b,P4,formula_or_definition_error,yes
+gpt-oss-120b,P4,internal_contradiction,yes
+gpt-oss-120b,P4,citation_problem,yes
+Qwen3.5-122B-A10B,P1,numeric_inconsistency,no
+Qwen3.5-122B-A10B,P1,stat_misinterpretation,yes
+Qwen3.5-122B-A10B,P1,sample_size_inconsistency,yes
+Qwen3.5-122B-A10B,P1,causal_overclaim,no
+Qwen3.5-122B-A10B,P1,method_flaw,yes
+Qwen3.5-122B-A10B,P1,formula_or_definition_error,yes
+Qwen3.5-122B-A10B,P1,internal_contradiction,no
+Qwen3.5-122B-A10B,P1,citation_problem,yes
+Qwen3.5-122B-A10B,P2,numeric_inconsistency,no
+Qwen3.5-122B-A10B,P2,stat_misinterpretation,no
+Qwen3.5-122B-A10B,P2,sample_size_inconsistency,yes
+Qwen3.5-122B-A10B,P2,causal_overclaim,yes
+Qwen3.5-122B-A10B,P2,method_flaw,yes
+Qwen3.5-122B-A10B,P2,formula_or_definition_error,yes
+Qwen3.5-122B-A10B,P2,internal_contradiction,yes
+Qwen3.5-122B-A10B,P2,citation_problem,yes
+Qwen3.5-122B-A10B,P3,numeric_inconsistency,yes
+Qwen3.5-122B-A10B,P3,stat_misinterpretation,yes
+Qwen3.5-122B-A10B,P3,sample_size_inconsistency,yes
+Qwen3.5-122B-A10B,P3,causal_overclaim,yes
+Qwen3.5-122B-A10B,P3,method_flaw,yes
+Qwen3.5-122B-A10B,P3,formula_or_definition_error,no
+Qwen3.5-122B-A10B,P3,internal_contradiction,no
+Qwen3.5-122B-A10B,P3,citation_problem,no
+Qwen3.5-122B-A10B,P4,numeric_inconsistency,yes
+Qwen3.5-122B-A10B,P4,stat_misinterpretation,yes
+Qwen3.5-122B-A10B,P4,sample_size_inconsistency,no
+Qwen3.5-122B-A10B,P4,causal_overclaim,yes
+Qwen3.5-122B-A10B,P4,method_flaw,yes
+Qwen3.5-122B-A10B,P4,formula_or_definition_error,yes
+Qwen3.5-122B-A10B,P4,internal_contradiction,yes
+Qwen3.5-122B-A10B,P4,citation_problem,no
+MiniMax M2.7,P1,numeric_inconsistency,no
+MiniMax M2.7,P1,stat_misinterpretation,yes
+MiniMax M2.7,P1,sample_size_inconsistency,yes
+MiniMax M2.7,P1,causal_overclaim,yes
+MiniMax M2.7,P1,method_flaw,yes
+MiniMax M2.7,P1,formula_or_definition_error,yes
+MiniMax M2.7,P1,internal_contradiction,no
+MiniMax M2.7,P1,citation_problem,yes
+MiniMax M2.7,P2,numeric_inconsistency,no
+MiniMax M2.7,P2,stat_misinterpretation,no
+MiniMax M2.7,P2,sample_size_inconsistency,yes
+MiniMax M2.7,P2,causal_overclaim,partial
+MiniMax M2.7,P2,method_flaw,yes
+MiniMax M2.7,P2,formula_or_definition_error,yes
+MiniMax M2.7,P2,internal_contradiction,no
+MiniMax M2.7,P2,citation_problem,no
+MiniMax M2.7,P3,numeric_inconsistency,yes
+MiniMax M2.7,P3,stat_misinterpretation,yes
+MiniMax M2.7,P3,sample_size_inconsistency,no
+MiniMax M2.7,P3,causal_overclaim,yes
+MiniMax M2.7,P3,method_flaw,yes
+MiniMax M2.7,P3,formula_or_definition_error,no
+MiniMax M2.7,P3,internal_contradiction,no
+MiniMax M2.7,P3,citation_problem,no
+MiniMax M2.7,P4,numeric_inconsistency,yes
+MiniMax M2.7,P4,stat_misinterpretation,yes
+MiniMax M2.7,P4,sample_size_inconsistency,no
+MiniMax M2.7,P4,causal_overclaim,yes
+MiniMax M2.7,P4,method_flaw,yes
+MiniMax M2.7,P4,formula_or_definition_error,yes
+MiniMax M2.7,P4,internal_contradiction,yes
+MiniMax M2.7,P4,citation_problem,yes
+Gemma 4 31B,P1,numeric_inconsistency,no
+Gemma 4 31B,P1,stat_misinterpretation,yes
+Gemma 4 31B,P1,sample_size_inconsistency,yes
+Gemma 4 31B,P1,causal_overclaim,no
+Gemma 4 31B,P1,method_flaw,yes
+Gemma 4 31B,P1,formula_or_definition_error,yes
+Gemma 4 31B,P1,internal_contradiction,no
+Gemma 4 31B,P1,citation_problem,yes
+Gemma 4 31B,P2,numeric_inconsistency,no
+Gemma 4 31B,P2,stat_misinterpretation,no
+Gemma 4 31B,P2,sample_size_inconsistency,yes
+Gemma 4 31B,P2,causal_overclaim,yes
+Gemma 4 31B,P2,method_flaw,yes
+Gemma 4 31B,P2,formula_or_definition_error,yes
+Gemma 4 31B,P2,internal_contradiction,yes
+Gemma 4 31B,P2,citation_problem,no
+Gemma 4 31B,P3,numeric_inconsistency,yes
+Gemma 4 31B,P3,stat_misinterpretation,yes
+Gemma 4 31B,P3,sample_size_inconsistency,yes
+Gemma 4 31B,P3,causal_overclaim,yes
+Gemma 4 31B,P3,method_flaw,no
+Gemma 4 31B,P3,formula_or_definition_error,no
+Gemma 4 31B,P3,internal_contradiction,no
+Gemma 4 31B,P3,citation_problem,no
+Gemma 4 31B,P4,numeric_inconsistency,no
+Gemma 4 31B,P4,stat_misinterpretation,yes
+Gemma 4 31B,P4,sample_size_inconsistency,no
+Gemma 4 31B,P4,causal_overclaim,yes
+Gemma 4 31B,P4,method_flaw,yes
+Gemma 4 31B,P4,formula_or_definition_error,yes
+Gemma 4 31B,P4,internal_contradiction,no
+Gemma 4 31B,P4,citation_problem,no

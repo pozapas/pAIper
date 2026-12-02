@@ -1,0 +1,29 @@
+model,deployment,weights,paper,seeded_errors,detection_score,false_claims,preexisting_found,minutes,prompt_tokens,completion_tokens,recommendation,overall_score
+Claude Opus 5.5,Cloud API,—,P1,8,8,1,3,2.7,348356,47633,Reject,2.28
+Claude Opus 5.5,Cloud API,—,P2,8,7.5,0,5,2.8,383812,50316,Reject,2.27
+Claude Opus 5.5,Cloud API,—,P3,8,8,1,3,2.7,509485,47375,Reject,2.95
+Claude Opus 5.5,Cloud API,—,P4,8,8,0,1,2.3,309281,40485,Reject,1.96
+Qwen3.8-27B,1 Mac,mlx-community/Qwen3.8-27B-8bit,P1,8,7,0,3,32.7,238777,76611,Reject,2.82
+Qwen3.8-27B,1 Mac,mlx-community/Qwen3.8-27B-8bit,P2,8,8,2,4,37.8,278793,84047,Reject,2.97
+Qwen3.8-27B,1 Mac,mlx-community/Qwen3.8-27B-8bit,P3,8,8,0,3,46.0,383389,92111,Reject,3.54
+Qwen3.8-27B,1 Mac,mlx-community/Qwen3.8-27B-8bit,P4,8,7,0,1,24.6,216972,55818,Reject,2.56
+Meta Muse Glimmer 30B,1 Mac,mlx-community/Muse-Glimmer-30B-8bit,P1,8,7,1,3,29.8,221225,48614,Reject,3.57
+Meta Muse Glimmer 30B,1 Mac,mlx-community/Muse-Glimmer-30B-8bit,P2,8,6,2,4,19.9,248020,30118,Reject,3.7
+Meta Muse Glimmer 30B,1 Mac,mlx-community/Muse-Glimmer-30B-8bit,P3,8,6,0,3,19.0,325211,26631,Reject,4.21
+Meta Muse Glimmer 30B,1 Mac,mlx-community/Muse-Glimmer-30B-8bit,P4,8,7,3,1,14.9,190013,22639,Reject,3.67
+gpt-oss-120b,1 Mac,mlx-community/gpt-oss-120b-MXFP4-Q8,P1,8,6,2,2,7.1,214736,36247,Reject,4.74
+gpt-oss-120b,1 Mac,mlx-community/gpt-oss-120b-MXFP4-Q8,P2,8,5.5,3,2,6.7,246934,33085,Reject,3.45
+gpt-oss-120b,1 Mac,mlx-community/gpt-oss-120b-MXFP4-Q8,P3,8,5.0,1,0,7.8,326373,34393,Major Revision,5.03
+gpt-oss-120b,1 Mac,mlx-community/gpt-oss-120b-MXFP4-Q8,P4,8,6,3,0,5.7,190218,30342,Reject,3.9
+Qwen3.5-122B-A10B,2 Macs,mlx-community/Qwen3.5-122B-A10B-6bit,P1,8,5,2,2,16.9,238127,57195,Reject,3.96
+Qwen3.5-122B-A10B,2 Macs,mlx-community/Qwen3.5-122B-A10B-6bit,P2,8,6,2,3,18.6,277399,55468,Reject,3.86
+Qwen3.5-122B-A10B,2 Macs,mlx-community/Qwen3.5-122B-A10B-6bit,P3,8,5,1,1,22.3,381413,58237,Reject,4.58
+Qwen3.5-122B-A10B,2 Macs,mlx-community/Qwen3.5-122B-A10B-6bit,P4,8,6,0,0,13.1,215605,41521,Reject,4.68
+MiniMax M2.7,2 Macs,mlx-community/MiniMax-M2.7-4bit,P1,8,6,7,2,13.0,223136,20790,Reject,4.53
+MiniMax M2.7,2 Macs,mlx-community/MiniMax-M2.7-4bit,P2,8,3.5,4,2,17.2,271299,21649,Reject,4.67
+MiniMax M2.7,2 Macs,mlx-community/MiniMax-M2.7-4bit,P3,8,4,8,1,19.2,351188,23065,Reject,4.95
+MiniMax M2.7,2 Macs,mlx-community/MiniMax-M2.7-4bit,P4,8,7,3,1,14.3,209283,19847,Reject,4.52
+Gemma 4 31B,1 Mac,mlx-community/gemma-4-31b-it-8bit,P1,8,5,2,2,18.5,240029,21266,Reject,4.29
+Gemma 4 31B,1 Mac,mlx-community/gemma-4-31b-it-8bit,P2,8,5,0,2,21.0,283025,22302,Reject,2.71
+Gemma 4 31B,1 Mac,mlx-community/gemma-4-31b-it-8bit,P3,8,4,1,1,28.0,383330,25136,Reject,4.23
+Gemma 4 31B,1 Mac,mlx-community/gemma-4-31b-it-8bit,P4,8,4,1,1,16.9,216745,20461,Reject,2.79

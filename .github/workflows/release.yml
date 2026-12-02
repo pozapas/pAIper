@@ -1,0 +1,85 @@
+# Builds the Windows installer and the macOS app.
+#   pull request  -> build both and keep them as workflow artifacts (a build check)
+#   tag v*.*.*    -> build both and attach them to the GitHub Release with stable names,
+#                    so the README download buttons always serve the newest version
+name: Build installers
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  pull_request:
+    paths:
+      - "app.py"
+      - "desktop_settings.py"
+      - "engine/**"
+      - "ui/**"
+      - "desktop/**"
+      - "requirements.txt"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Windows installer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Version
+        id: v
+        shell: pwsh
+        run: |
+          $v = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}".TrimStart("v") } else { "0.0.0" }
+          "version=$v" >> $env:GITHUB_OUTPUT
+      - name: Build
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File desktop\build_installer.ps1 -Version ${{ steps.v.outputs.version }} -WorkDir "$env:RUNNER_TEMP\paiper-build"
+          Move-Item "dist\pAIper-Setup-${{ steps.v.outputs.version }}.exe" "dist\pAIper-Setup-Windows-x64.exe"
+          (Get-FileHash dist\pAIper-Setup-Windows-x64.exe -Algorithm SHA256).Hash.ToLower() + "  pAIper-Setup-Windows-x64.exe" | Out-File -Encoding ascii dist\pAIper-Setup-Windows-x64.exe.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pAIper-windows
+          path: dist/pAIper-Setup-Windows-x64.exe*
+          retention-days: 14
+      - name: Attach to release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/pAIper-Setup-Windows-x64.exe
+            dist/pAIper-Setup-Windows-x64.exe.sha256
+
+  macos:
+    name: macOS app (Apple silicon)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Version
+        id: v
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then v="${GITHUB_REF_NAME#v}"; else v="0.0.0"; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Build
+        run: |
+          WORK_DIR="$RUNNER_TEMP/paiper-mac-build" bash desktop/mac/build_mac_app.sh "${{ steps.v.outputs.version }}"
+          mv "dist/pAIper-${{ steps.v.outputs.version }}-macOS-arm64.dmg" dist/pAIper-macOS-AppleSilicon.dmg
+          (cd dist && shasum -a 256 pAIper-macOS-AppleSilicon.dmg > pAIper-macOS-AppleSilicon.dmg.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pAIper-macos
+          path: dist/pAIper-macOS-AppleSilicon.dmg*
+          retention-days: 14
+      - name: Attach to release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/pAIper-macOS-AppleSilicon.dmg
+            dist/pAIper-macOS-AppleSilicon.dmg.sha256

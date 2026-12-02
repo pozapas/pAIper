@@ -127,7 +127,8 @@ def run_review(
     depth = DEPTHS.get(options.depth, DEPTHS[DEFAULT_DEPTH])
 
     progress(0.03, "Parsing document…")
-    paper = parse_paper(file_path, ocr=options.ocr_method)
+    paper = parse_paper(file_path, ocr=options.ocr_method,
+                        on_page=lambda d, n: progress(0.03, f"Parsing document… page {d} of {n}"))
     _apply_bibliography(paper, options.bibliography_text)
     if title_override:
         paper.title = title_override
@@ -159,13 +160,16 @@ def run_review(
     def _run_one(key: str) -> DimensionResult:
         if key == "correctness":
             return run_correctness(paper, llm, budget_tokens=depth.chunk_tokens,
-                                   max_output_tokens=depth.max_output_tokens)
+                               max_output_tokens=depth.max_output_tokens,
+                               full_context_tokens=depth.full_context_tokens)
         if key == "hallucination":
             return run_hallucination(paper, llm, budget_tokens=depth.chunk_tokens,
-                                     max_output_tokens=depth.max_output_tokens)
+                                 max_output_tokens=depth.max_output_tokens,
+                                 full_context_tokens=depth.full_context_tokens)
         return run_dimension(DIMENSION_SPECS[key], paper, llm,
                              budget_tokens=depth.chunk_tokens,
-                             max_output_tokens=depth.max_output_tokens)
+                             max_output_tokens=depth.max_output_tokens,
+                             full_context_tokens=depth.full_context_tokens)
 
     all_keys = dim_keys + special_keys
     if options.concurrent and len(all_keys) > 1:
@@ -265,7 +269,8 @@ def run_citation_audit(
     progress(0.05, "Preparing citation audit...")
 
     if file_path is not None:
-        paper = parse_paper(file_path, ocr=options.ocr_method)
+        paper = parse_paper(file_path, ocr=options.ocr_method,
+                            on_page=lambda d, n: progress(0.05, f"Parsing document… page {d} of {n}"))
     else:
         paper = ParsedPaper(
             title=title_override or "BibTeX citation audit",
